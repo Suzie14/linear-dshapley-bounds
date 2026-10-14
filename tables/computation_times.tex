@@ -1,0 +1,23 @@
+% Requires \usepackage{multirow,tabularx}
+\begin{table}[htbp]
+\fontsize{8}{9}\selectfont
+\centering
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{375pt}{|>{\raggedright\arraybackslash}X|c|ccc|ccc|}
+\hline
+\multirow{3}{*}{Data set} & \multicolumn{7}{c|}{Computation time (ms)} \\
+\cline{2-8}
+ & \multirow{2}{*}{Reference} & \multicolumn{3}{c|}{Theoretical spectrum} & \multicolumn{3}{c|}{Empirical spectrum} \\
+\cline{3-8}
+ & & KRZ & C-KRZ & JUDO & KRZ & C-KRZ & JUDO \\
+\hline
+Gaussian 30d & $13\,942 \pm 275$ & $0.38 \pm 0.03$ & $0.40 \pm 0.04$ & $0.59 \pm 0.01$ & $789 \pm 32$ & $789 \pm 32$ & $790 \pm 32$ \\
+Abalone & $2\,308 \pm 93$ & $0.35 \pm 0.01$ & $0.39 \pm 0.02$ & $0.57 \pm 0.03$ & $105 \pm 5$ & $105 \pm 5$ & $105 \pm 5$ \\
+Two moons RBF 16d & $4\,690 \pm 151$ & $0.28 \pm 0.01$ & $0.34 \pm 0.02$ & $0.58 \pm 0.03$ & $226 \pm 10$ & $226 \pm 10$ & $226 \pm 10$ \\
+Skin/NonSkin & $901 \pm 13$ & $0.27 \pm 0.00$ & $0.29 \pm 0.00$ & $0.42 \pm 0.00$ & $52 \pm 0$ & $52 \pm 0$ & $52 \pm 0$ \\
+\hline
+\end{tabularx}
+\caption{Computation times: mean $\pm$ standard error over 10 seeds, with 200 candidates, $m=200$ and the values of $q$ of Table~\ref{tab:correlations}. Reference: Proposition 1 of Kwon et al., 1024 coalitions per size. Bounds: construction of the spectral envelope (theoretical: Vershynin's bound with $C=c=1$; empirical: extreme eigenvalues of 128 coalitions per size), then of the two endpoints. The empirical envelope takes almost all the time, so the three empirical columns nearly coincide. One BLAS thread; data loading excluded.}
+\label{tab:computation-times}
+\end{table}

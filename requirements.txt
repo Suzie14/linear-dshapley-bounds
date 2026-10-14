@@ -1,0 +1,6 @@
+numpy==2.3.5
+scipy==1.16.3
+pandas==2.3.3
+scikit-learn==1.8.0
+matplotlib==3.10.8
+mislabeled @ git+https://github.com/orange-opensource/mislabeled@8f6ee2704c043e8b6a5d3100330e376723ec8755

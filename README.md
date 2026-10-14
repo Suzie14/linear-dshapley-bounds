@@ -67,8 +67,8 @@ python compute_point_addition.py
 ## Setting
 
 For each data set and each of 10 seeds, 200 candidate points are valued for training sets of size
-$m = 200$. A candidate enters through two quantities: $e^*$, its standardized residual under the
-population model, and $\tilde x^*$, its features in whitened coordinates, so that $\Vert\tilde x^*\Vert^2$
+$m = 200$. A candidate enters through two quantities: $e^{\ast}$, its standardized residual under the
+population model, and $\tilde x^{\ast}$, its features in whitened coordinates, so that $\Vert\tilde x^{\ast}\Vert^2$
 is a squared Mahalanobis norm.
 
 Gaussian 30d: $y = x^\top\beta + \varepsilon$ with $x \sim N(0, I_{30})$, $\varepsilon \sim N(0, 1)$ and a
@@ -78,10 +78,10 @@ moons, with labels drawn from a logistic teacher. Skin/NonSkin: logistic model o
 For the two classification data sets the values are computed on the IRLS linearization of the logistic
 model, centered with the IRLS weights $\pi(1-\pi)$, which removes its constant column.
 
-Let $A$ be the inverse Gram matrix of a random coalition of size $j$, $u = \tilde x^{*\top} A \tilde x^*$ and
-$v = \Vert A\tilde x^*\Vert^2$. The reference is
+Let $A$ be the inverse Gram matrix of a random coalition of size $j$, $u = \tilde x^{{\ast}\top} A \tilde x^{\ast}$ and
+$v = \Vert A\tilde x^{\ast}\Vert^2$. The reference is
 
-$$\nu = \frac1m \sum_{j=q-1}^{m-1} \mathbb E\left[\frac{v\,(2 + u - e^{*2})}{(1+u)^2}\right],$$
+$$\nu = \frac1m \sum_{j=q-1}^{m-1} \mathbb E\left[\frac{v \thinspace (2 + u - e^{\ast 2})}{(1+u)^2}\right],$$
 
 the term of Proposition 1 of Kwon et al. (2021) with the sizes below $q-1$ left out (they count as 0).
 Each expectation is estimated from 1024 coalitions drawn with replacement from the population. $q$ is the

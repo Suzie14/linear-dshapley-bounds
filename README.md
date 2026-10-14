@@ -1,6 +1,6 @@
 # Bounds on distributional Shapley values
 
-Code for the experiments of the paper. Three bounds on the distributional Shapley value of a data point
+Code for the experiments of the paper "Distributional Shapley Values of Linear Prediction Models: Better Bounds for Efficient Attribution". Three bounds on the distributional Shapley value of a data point
 are compared with a Monte Carlo reference, on two regression and two classification data sets:
 
 - KRZ, the bound published by Kwon, Rivas and Zou (2021). It is not valid in general: its lower end

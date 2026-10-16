@@ -9,10 +9,10 @@ TABLES_DIR = ROOT / 'tables'
 
 CASES = ('gaussian30', 'abalone', 'moons_rbf16', 'skin')
 LABELS = {
-    'gaussian30': 'Gaussian 30d',
-    'abalone': 'Abalone',
-    'moons_rbf16': 'Two moons RBF 16d',
-    'skin': 'Skin/NonSkin',
+    'gaussian30': 'D1 : gaussienne 30d',
+    'abalone': 'D2 : abalone',
+    'moons_rbf16': 'D3 : two moons rbf 16d',
+    'skin': 'D4 : skin/nonskin',
 }
 REGRESSION = ('gaussian30', 'abalone')
 CLASSIFICATION = ('moons_rbf16', 'skin')

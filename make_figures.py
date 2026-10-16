@@ -14,8 +14,8 @@ from dshap.config import (BOUND_COLUMNS, CASES, CLASSIFICATION, FIGURES_DIR, LAB
 WIDTH = 375 / 72.27  # LaTeX text width, inches
 COLORS = {'reference': 'black', 'krz': '#c94e45', 'ckrz': '#4b9668', 'judo': '#2879b9', 'random': '#7f7f7f'}
 SCORES = ('reference', *BOUND_COLUMNS)
-REFERENCE = r'Reference $\nu$'
-TITLES = {'theoretical': 'Theoretical spectrum ($C=c=1$)', 'empirical': 'Empirical spectrum'}
+REFERENCE = r'Référence $\phi^{\mathcal{D}}$'
+TITLES = {'theoretical': 'Spectre théorique ($C=c=1$)', 'empirical': 'Spectre empirique'}
 LINTHRESH = 1e-4  # linear range of the symlog axes
 
 
@@ -51,8 +51,8 @@ def linewidth(score):
 def plot_large_j(large_j):
     """Spearman correlation of nu_j and the per-size bounds with e*^2 and ||x~*||^2, mean over seeds."""
     mean = large_j.groupby(['spectrum', 'target', 'score', 'j']).rho.mean()
-    rows = (('e2', r'Corr. with $e^{*2}$', (-1.05, .1), (-1, -.5, 0)),
-            ('r', r'Corr. with $\|\tilde x^*\|^2$', (-.25, 1.05), (0, .5, 1)))
+    rows = (('e2', r'Corr. avec $e^{*2}$', (-1.05, .1), (-1, -.5, 0)),
+            ('r', r'Corr. avec $\|\tilde x^*\|^2$', (-.25, 1.05), (0, .5, 1)))
 
     set_style()
     fig, axes = plt.subplots(2, 2, figsize=(WIDTH, 2.75), sharex=True)
@@ -78,7 +78,7 @@ def plot_large_j(large_j):
         ax.axvline(M - 1, color='#7f7f7f', lw=.6, ls=':', zorder=0)  # largest size of the valuation
         ax.tick_params(which='both', direction='in', top=True, right=True)
     for ax in axes[-1]:
-        ax.set_xlabel('Coalition size $j$ (log scale)', labelpad=1)
+        ax.set_xlabel('Taille de coalition $j$ (échelle log)', labelpad=1)
     handles = [Line2D([], [], color=color(s), ls=linestyle(s), lw=linewidth(s), label=label(s))
                for s in SCORES]
     fig.legend(handles=handles, loc='upper center', ncol=7, frameon=False, bbox_to_anchor=(.5, 1.01),
@@ -138,8 +138,8 @@ def plot_bounds_by_rank(scores):
         ax.tick_params(which='both', direction='in', top=True, right=True)
         pad_ylim(ax, .06)
         ax.set_title(TITLES[spectrum], pad=3)
-    axes[0].set_ylabel('Value (symlog)')
-    fig.supxlabel(r'Rank by reference $\nu$ (decreasing)', fontsize=8)
+    axes[0].set_ylabel('Valeur (symlog)')
+    fig.supxlabel(r'Rang selon $\phi^{\mathcal{D}}$ (décroissant)', fontsize=8)
     handles = [Line2D([], [], color=color(s), ls=linestyle(s), lw=width[s], label=label(s)) for s in SCORES]
     fig.legend(handles=handles, loc='outside upper center', ncol=7, frameon=False,
                handlelength=1.9, columnspacing=1.0, handletextpad=.4, borderaxespad=0)
@@ -183,13 +183,13 @@ def plot_bound_widths(scores):
     ax.minorticks_off()
     ax.set_xlim(-.5, len(CASES) - .5)
     ax.set_xticks(centers, [LABELS[case] for case in CASES])
-    ax.set_ylabel('Width')
+    ax.set_ylabel('Largeur')
     ax.tick_params(axis='x', length=0)
     ax.tick_params(axis='y', which='both', direction='in', right=True)
     ax.grid(axis='y', color='#e5e5e5', lw=.5, zorder=0)
     handles = [Patch(facecolor=COLORS[m], edgecolor=COLORS[m], label=name) for m, name in METHODS.items()]
-    handles += [Patch(facecolor='#555555', edgecolor='#555555', label='Theoretical spectrum'),
-                Patch(facecolor='white', edgecolor='#555555', hatch='//////', label='Empirical spectrum')]
+    handles += [Patch(facecolor='#555555', edgecolor='#555555', label='Spectre théorique'),
+                Patch(facecolor='white', edgecolor='#555555', hatch='//////', label='Spectre empirique')]
     fig.legend(handles=handles, loc='upper center', ncol=5, frameon=False, bbox_to_anchor=(.5, 1.0),
                handlelength=1.4, handleheight=.9, columnspacing=1.5)
     fig.subplots_adjust(left=.085, right=.99, top=.85, bottom=.12)
@@ -215,7 +215,7 @@ def plot_point_addition(curves):
     """Test score after adding the k best or worst candidates of each ranking to a base of 100 points."""
     summary = addition_summary(curves)
     rankings = ('reference', 'krz_lower', 'judo_lower')
-    directions = {'best': 'Best first', 'worst': 'Worst first'}
+    directions = {'best': "Meilleurs d'abord", 'worst': "Pires d'abord"}
 
     set_style(tick_size=7.5, legend_size=7.5)
     fig, axes = plt.subplots(1, len(CASES), figsize=(WIDTH, 1.6), sharex=True, layout='constrained')
@@ -240,13 +240,13 @@ def plot_point_addition(curves):
         ax.tick_params(which='minor', length=1.5)
         if case in (REGRESSION[0], CLASSIFICATION[0]):
             ax.set_ylabel(r'$-$MSE (test)' if case in REGRESSION else 'Accuracy (test)', labelpad=1)
-    fig.supxlabel('Number of added points', fontsize=8)
+    fig.supxlabel('Nombre de points ajoutés', fontsize=8)
     handles = [Line2D([], [], color=color(r), lw=1.5 if r == 'reference' else 1.1, label=label(r))
                for r in rankings]
     handles += [Line2D([], [], color='#4d4d4d', ls='none', marker='o', ms=2.8, mew=.6,
                        mfc='#4d4d4d' if d == 'best' else 'white', label=text)
                 for d, text in directions.items()]
-    handles.append(Line2D([], [], color=color('random'), lw=1.1, label='Random'))
+    handles.append(Line2D([], [], color=color('random'), lw=1.1, label='Aléatoire'))
     fig.legend(handles=handles, loc='outside upper center', ncol=len(handles), frameon=False,
                handlelength=1.6, handletextpad=.4, columnspacing=1.0)
     return fig

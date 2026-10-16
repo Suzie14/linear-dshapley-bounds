@@ -163,31 +163,24 @@ def _skin():
 
 @lru_cache
 def _moons(seed):
-    """Two moons oracle: a logistic teacher on RBF features, and (design, labels) of its three samples.
+    """Two moons on RBF features: the logistic fit beta, and (design, labels) of the three samples.
 
-    The teacher is fitted to the geometric labels of the 5000-point pool. The labels of the pool, of the
-    10000-point candidate reservoir and of the 4000 test points are then drawn from the teacher.
+    All labels are the geometric ones of make_moons. beta is fitted to the 5000-point pool, apart from the
+    10000-point candidate reservoir and the 4000 test points.
     """
     x, geometric = make_moons(15_000, spread=0.25, random_state=1010 + seed)
-    x_test, _ = make_moons(4000, spread=0.25, random_state=91_010 + seed)
+    x_test, y_test = make_moons(4000, spread=0.25, random_state=91_010 + seed)
     rbf = make_pipeline(StandardScaler(), RBFSampler(gamma=1.5, n_components=16, random_state=777))
     rbf.fit(x[:5000])
     P, P_star, P_test = (np.column_stack((rbf.transform(rows), np.ones(len(rows))))
                          for rows in (x[:5000], x[5000:], x_test))
-    beta = _logistic(P, geometric[:5000])
-    rng = np.random.default_rng(60_010 + seed)
-    y, y_star = _draw_labels(rng, P, beta), _draw_labels(rng, P_star, beta)
-    y_test = _draw_labels(np.random.default_rng(530_000 + seed), P_test, beta)
-    return beta, (P, y), (P_star, y_star), (P_test, y_test)
+    y, y_star = geometric[:5000], geometric[5000:]
+    return _logistic(P, y), (P, y), (P_star, y_star), (P_test, y_test)
 
 
 def _logistic(P, y):
     """L2-penalized logistic fit (C = 2); the constant is the last column of P and is penalized too."""
     return LogisticRegression(C=2.0, fit_intercept=False, max_iter=3000).fit(P, y).coef_.ravel()
-
-
-def _draw_labels(rng, P, beta):
-    return (rng.random(len(P)) < expit(P @ beta)).astype(int)
 
 
 def _irls(P, beta):

@@ -74,7 +74,8 @@ is a squared Mahalanobis norm.
 Gaussian 30d: $y = x^\top\beta + \varepsilon$ with $x \sim N(0, I_{30})$, $\varepsilon \sim N(0, 1)$ and a
 signal-to-noise ratio of 10. Abalone: least squares on the seven measurements and two sex indicators, with
 centered features and target. Two moons RBF 16d: logistic model on 16 random Fourier features of the two
-moons, with labels drawn from a logistic teacher. Skin/NonSkin: logistic model on the B, G and R values.
+moons, with their geometric labels, fitted to the 5000-point pool the coalitions are drawn from.
+Skin/NonSkin: logistic model on the B, G and R values.
 For the two classification data sets the values are computed on the IRLS linearization of the logistic
 model, centered with the IRLS weights $\pi(1-\pi)$, which removes its constant column.
 

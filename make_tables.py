@@ -107,10 +107,13 @@ def timing_table(timings):
     stats = seconds.groupby(level='case').agg(['mean', 'sem'])
 
     names = ' & '.join(METHODS.values())
+    # Narrower column padding and thin spaces around \pm leave the longest name (about 77pt in Times 8pt)
+    # on one line within 375pt: the first column gets about 83pt, against 61pt with 3pt and \medmuskip.
     lines = [r'% Requires \usepackage{multirow,tabularx}',
              r'\fontsize{8}{9}\selectfont',
              r'\centering',
-             r'\setlength{\tabcolsep}{3pt}',
+             r'\setlength{\tabcolsep}{2pt}',
+             r'\setlength{\medmuskip}{3mu}',
              r'\renewcommand{\arraystretch}{1.2}',
              r'\begin{tabularx}{375pt}{|>{\raggedright\arraybackslash}X|c|ccc|ccc|}',
              r'\hline',

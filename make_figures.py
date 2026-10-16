@@ -29,11 +29,13 @@ def set_style(tick_size=7, legend_size=7.2):
         'pdf.fonttype': 42, 'savefig.facecolor': 'white'})
 
 
-def label(score):
+def label(score, per_size=False):
+    """Legend entry; per_size marks with a subscript j the terms of the coalitions of size j."""
+    j = '_j' if per_size else ''
     if score == 'reference':
-        return REFERENCE
+        return rf'$\phi^{{\mathcal{{D}}}}{j}$' if per_size else REFERENCE
     method, side = score.split('_')
-    return f"{METHODS[method]}$^{'-' if side == 'lower' else '+'}$"
+    return f"{METHODS[method]}$^{'-' if side == 'lower' else '+'}{j}$"
 
 
 def color(score):
@@ -49,7 +51,7 @@ def linewidth(score):
 
 
 def plot_large_j(large_j):
-    """Spearman correlation of nu_j and the per-size bounds with e*^2 and ||x~*||^2, mean over seeds."""
+    """Spearman correlation of phi^D_j and the per-size bounds with e*^2 and ||x~*||^2, mean over seeds."""
     mean = large_j.groupby(['spectrum', 'target', 'score', 'j']).rho.mean()
     rows = (('e2', r'Corr. avec $e^{*2}$', (-1.05, .1), (-1, -.5, 0)),
             ('r', r'Corr. avec $\|\tilde x^*\|^2$', (-.25, 1.05), (0, .5, 1)))
@@ -79,7 +81,7 @@ def plot_large_j(large_j):
         ax.tick_params(which='both', direction='in', top=True, right=True)
     for ax in axes[-1]:
         ax.set_xlabel('Taille de coalition $j$ (échelle log)', labelpad=1)
-    handles = [Line2D([], [], color=color(s), ls=linestyle(s), lw=linewidth(s), label=label(s))
+    handles = [Line2D([], [], color=color(s), ls=linestyle(s), lw=linewidth(s), label=label(s, per_size=True))
                for s in SCORES]
     fig.legend(handles=handles, loc='upper center', ncol=7, frameon=False, bbox_to_anchor=(.5, 1.01),
                handlelength=1.8, columnspacing=.8, handletextpad=.4)

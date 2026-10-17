@@ -119,8 +119,8 @@ def timing_table(timings):
              r'\hline',
              r'\multirow{3}{*}{Jeu de données} & \multicolumn{7}{c|}{Temps de calcul (ms)} \\',
              r'\cline{2-8}',
-             rf' & \multirow{{2}}{{*}}{{{REFERENCE}}} & \multicolumn{{3}}{{c|}}{{Spectre théorique}} & '
-             r'\multicolumn{3}{c|}{Spectre empirique} \\',
+             rf' & \multirow{{2}}{{*}}{{{REFERENCE}}} & \multicolumn{{3}}{{c|}}{{Spectre théorique $\Lambda^\pm_V$}} & '
+             r'\multicolumn{3}{c|}{Spectre empirique $\Lambda^\pm_E$} \\',
              r'\cline{3-8}',
              rf' & & {names} & {names} \\',
              r'\hline']

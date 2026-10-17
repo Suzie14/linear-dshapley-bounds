@@ -15,7 +15,7 @@ WIDTH = 375 / 72.27  # LaTeX text width, inches
 COLORS = {'reference': 'black', 'krz': '#c94e45', 'ckrz': '#4b9668', 'judo': '#2879b9', 'random': '#7f7f7f'}
 SCORES = ('reference', *BOUND_COLUMNS)
 REFERENCE = r'Référence $\phi^{\mathcal{D}}$'
-TITLES = {'theoretical': 'Spectre théorique ($C=c=1$)', 'empirical': 'Spectre empirique'}
+TITLES = {'theoretical': r'Spectre théorique $\Lambda^{\pm}_{V}$', 'empirical': r'Spectre empirique $\Lambda^{\pm}_{E}$'}
 LINTHRESH = 1e-4  # linear range of the symlog axes
 
 
@@ -190,8 +190,8 @@ def plot_bound_widths(scores):
     ax.tick_params(axis='y', which='both', direction='in', right=True)
     ax.grid(axis='y', color='#e5e5e5', lw=.5, zorder=0)
     handles = [Patch(facecolor=COLORS[m], edgecolor=COLORS[m], label=name) for m, name in METHODS.items()]
-    handles += [Patch(facecolor='#555555', edgecolor='#555555', label='Spectre théorique'),
-                Patch(facecolor='white', edgecolor='#555555', hatch='//////', label='Spectre empirique')]
+    handles += [Patch(facecolor='#555555', edgecolor='#555555', label=TITLES['theoretical']),
+                Patch(facecolor='white', edgecolor='#555555', hatch='//////', label=TITLES['empirical'])]
     fig.legend(handles=handles, loc='upper center', ncol=5, frameon=False, bbox_to_anchor=(.5, 1.0),
                handlelength=1.4, handleheight=.9, columnspacing=1.5)
     fig.subplots_adjust(left=.085, right=.99, top=.85, bottom=.12)

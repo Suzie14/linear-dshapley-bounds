@@ -10,7 +10,7 @@ are compared with a Monte Carlo reference $\phi^{\mathcal D}$, on two regression
 - JUDO, which bounds the value over the joint range of the two quantities it depends on, and always lies
   inside C-KRZ.
 
-For each coalition size $j$, a bound only needs an interval $[L_j, U_j]$ containing the eigenvalues of
+For each coalition size $j$, a bound only needs an interval $[\Lambda^-,\Lambda^+]$ containing the eigenvalues of
 the inverse Gram matrix of a coalition. Every bound is computed with two such spectral envelopes:
 
 - the theoretical spectrum, in closed form from Vershynin's concentration bound with $C = c = 1$, without

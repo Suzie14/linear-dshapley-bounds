@@ -1,4 +1,8 @@
-"""Draw the four figures of the paper from the CSV files in results/."""
+"""Draw the four figures of the paper from the CSV files in results/.
+
+For the bar chart of the bound widths, it also writes results/bound_widths_bootstrap.csv: the median
+widths and their 95% seed-block bootstrap confidence intervals (see bootstrap_median_summary).
+"""
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -149,39 +153,122 @@ def plot_bounds_by_rank(scores):
     return fig
 
 
-def width_quartiles(scores):
-    """Median and quartiles of the widths over all seeds and candidates, arrays over CASES."""
-    quartiles = {}
-    for method in METHODS:
-        for spectrum in SPECTRA:
-            q = []
-            for case in CASES:
-                part = scores[(scores.case == case) & (scores.spectrum == spectrum)]
-                w = (part[f'{method}_upper'] - part[f'{method}_lower']).to_numpy()
-                q.append((np.percentile(w, 25), np.median(w), np.percentile(w, 75)))
-            quartiles[method, spectrum] = np.array(q).T
-    return quartiles
+SERIES = tuple((method, spectrum) for method in METHODS for spectrum in SPECTRA)
+N_RESAMPLES = 10_000    # bootstrap replicates of the median widths
+CONFIDENCE_LEVEL = .95  # level of the confidence intervals of the median widths
+BOOTSTRAP_SEED = 42
 
 
-def plot_bound_widths(scores):
-    """Median width of each bound (bars) with its interquartile range, for every data set."""
-    quartiles = width_quartiles(scores)
+def case_widths(scores, case):
+    """Aligned widths (seed, candidate, series); reject incomplete or unpaired data."""
+    arrays = []
+    seeds = candidates = None
+    for method, spectrum in SERIES:
+        part = scores[(scores.case == case) & (scores.spectrum == spectrum)]
+        width = part[f'{method}_upper'] - part[f'{method}_lower']
+        table = part.assign(width=width).pivot(index='seed', columns='candidate', values='width')
+        table = table.sort_index().sort_index(axis=1)
+        if seeds is None:
+            seeds, candidates = table.index, table.columns
+        elif not (table.index.equals(seeds) and table.columns.equals(candidates)):
+            raise ValueError(f'{case}: methods and spectra must have matching seeds and candidates')
+        values = table.to_numpy(dtype=float)
+        if not np.isfinite(values).all():
+            raise ValueError(f'{case}: missing or non-finite candidate widths')
+        arrays.append(values)
+    if len(seeds) < 2 or len(candidates) == 0:
+        raise ValueError(f'{case}: need at least two seeds and one candidate per seed')
+    return np.stack(arrays, axis=-1)
+
+
+def cluster_median_distribution(widths, draws, batch_size=128):
+    """Pooled medians for specified seed draws, keeping candidate blocks intact.
+
+    widths has shape (n_seeds, n_candidates, n_series); draws has shape
+    (n_resamples, n_seeds). Batch processing limits temporary memory use.
+    """
+    widths, draws = np.asarray(widths), np.asarray(draws)
+    if (widths.ndim != 3 or 0 in widths.shape or not np.isfinite(widths).all()
+            or draws.ndim != 2 or draws.shape[0] == 0 or draws.shape[1] != widths.shape[0]
+            or not np.issubdtype(draws.dtype, np.integer)
+            or np.any(draws < 0) or np.any(draws >= widths.shape[0]) or batch_size < 1):
+        raise ValueError('Need finite seed/candidate/series data, valid seed draws and a positive batch size')
+    distribution = np.empty((len(draws), widths.shape[-1]))
+    for start in range(0, len(draws), batch_size):
+        batch = draws[start:start + batch_size]
+        samples = widths[batch].reshape(len(batch), -1, widths.shape[-1])
+        distribution[start:start + len(batch)] = np.median(samples, axis=1)
+    return distribution
+
+
+def bootstrap_median_summary(scores, n_resamples=N_RESAMPLES, confidence_level=CONFIDENCE_LEVEL,
+                             seed=BOOTSTRAP_SEED):
+    """Observed pooled medians and percentile CIs, paired across methods/spectra.
+
+    Percentile cluster bootstrap over seeds: each replicate draws as many seeds as there are, with
+    replacement, keeps all the candidates of each drawn seed and takes the median pooled over them
+    (not the median of the per-seed medians). All methods and spectra of a data set share the same
+    seed draws. The endpoints are the (1 - level)/2 and (1 + level)/2 quantiles of the replicates.
+    """
+    if n_resamples < 2 or not 0 < confidence_level < 1 or seed < 0:
+        raise ValueError('Need at least two resamples, confidence in (0, 1), and a nonnegative seed')
+    rows = []
+    tail = (1 - confidence_level) / 2
+    for case in CASES:
+        if case not in scores.case.unique():
+            continue
+        widths = case_widths(scores, case)
+        # A stable stream per case; row ordering and other cases do not affect its results.
+        rng = np.random.default_rng(np.random.SeedSequence([seed, CASES.index(case)]))
+        draws = rng.integers(0, len(widths), size=(n_resamples, len(widths)))
+        distribution = cluster_median_distribution(widths, draws)
+        median = np.median(widths, axis=(0, 1))
+        low, high = np.quantile(distribution, [tail, 1 - tail], axis=0)
+        for i, (method, spectrum) in enumerate(SERIES):
+            rows.append(dict(case=case, method=method, spectrum=spectrum, median=median[i],
+                             ci_low=low[i], ci_high=high[i], n_seeds=widths.shape[0],
+                             n_candidates_per_seed=widths.shape[1],
+                             n_candidates=widths.shape[0] * widths.shape[1],
+                             n_resamples=n_resamples, confidence_level=confidence_level,
+                             bootstrap_seed=seed, bootstrap_method='cluster_percentile'))
+    if not rows:
+        raise ValueError('No configured data sets found in scores')
+    return pd.DataFrame(rows)
+
+
+def plot_bound_widths(summary):
+    """Median width of each bound (bars) with its 95% bootstrap confidence interval, for every data set.
+
+    `summary` is the output of bootstrap_median_summary.
+    """
+    if summary.confidence_level.nunique() != 1:
+        raise ValueError('Plot requires a single confidence level')
+    if not np.isfinite(summary[['median', 'ci_low', 'ci_high']]).all().all():
+        raise ValueError('Cannot plot non-finite medians or confidence limits')
+    if (summary[['median', 'ci_low', 'ci_high']] <= 0).any().any():
+        raise ValueError('Logarithmic bar charts require positive medians and confidence limits')
+    table = summary.set_index(['case', 'method', 'spectrum'])
     bar, gap, centers = .13, .03, np.arange(len(CASES))
 
     set_style()
     fig, ax = plt.subplots(figsize=(WIDTH, 1.7))
     for i, method in enumerate(METHODS):
         for side, spectrum in enumerate(SPECTRA):
-            q25, median, q75 = quartiles[method, spectrum]
+            values = table.loc[[(case, method, spectrum) for case in CASES]]
+            median, low, high = (values[column].to_numpy() for column in ('median', 'ci_low', 'ci_high'))
             x = centers + (i - 1) * (2 * bar + gap) + (side - .5) * bar
             empirical = spectrum == 'empirical'
             ax.bar(x, median, width=bar, color='white' if empirical else COLORS[method],
                    edgecolor=COLORS[method], hatch='//////' if empirical else None, linewidth=.6, zorder=2)
-            ax.errorbar(x, median, yerr=[median - q25, q75 - median], fmt='none', ecolor='black',
+            # Anchored at the lower endpoint: a percentile interval need not contain the median.
+            ax.errorbar(x, low, yerr=[np.zeros_like(low), high - low], fmt='none', ecolor='black',
                         elinewidth=.6, capsize=1.5, capthick=.6, zorder=3)
     ax.set_yscale('log')
-    ax.set_ylim(3e-3, 4e10)
-    ax.set_yticks(10.**np.arange(-2, 11, 3))
+    lower = min(3e-3, summary.ci_low.min() / 1.4)
+    upper = max(4e10, summary.ci_high.max() * 1.4)
+    ax.set_ylim(lower, upper)
+    first_tick = min(-2, int(np.ceil(np.log10(lower))))
+    ax.set_yticks(10.**np.arange(first_tick, int(np.floor(np.log10(upper))) + 1, 3))
     ax.minorticks_off()
     ax.set_xlim(-.5, len(CASES) - .5)
     ax.set_xticks(centers, [LABELS[case] for case in CASES])
@@ -271,7 +358,10 @@ def main():
     scores = read('scores')
     save(plot_large_j(read('large_j')), 'large_j_correlations')
     save(plot_bounds_by_rank(scores), 'bounds_by_rank')
-    save(plot_bound_widths(scores), 'bound_widths')
+    widths = bootstrap_median_summary(scores)
+    widths.to_csv(RESULTS_DIR / 'bound_widths_bootstrap.csv', index=False)
+    print(f"{RESULTS_DIR / 'bound_widths_bootstrap.csv'} written")
+    save(plot_bound_widths(widths), 'bound_widths')
     save(plot_point_addition(read('point_addition')), 'point_addition')
 
 

@@ -24,10 +24,18 @@ placed inside a `table` environment with their caption:
 |---|---|---|---|
 | `figures/large_j_correlations.pdf` | D1: correlation of the per-size bounds with $e^{*2}$ and $\Vert\tilde x^*\Vert^2$, up to coalitions of size 10000 | `results/large_j.csv` | `compute_large_j.py`, `make_figures.plot_large_j` |
 | `figures/bounds_by_rank.pdf` | D1: bounds and reference, candidates sorted by the reference, both spectra | `results/scores.csv` | `compute_scores.py`, `make_figures.plot_bounds_by_rank` |
-| `figures/bound_widths.pdf` | median width of the bounds, both spectra | `results/scores.csv` | `compute_scores.py`, `make_figures.plot_bound_widths` |
+| `figures/bound_widths.pdf` | median width of the bounds, both spectra, with 95% bootstrap confidence intervals (see below); the medians and interval endpoints are written to `results/bound_widths_bootstrap.csv` | `results/scores.csv` | `compute_scores.py`, `make_figures.bootstrap_median_summary`, `make_figures.plot_bound_widths` |
 | `figures/point_addition.pdf` | test score after adding to 100 training points the best or worst candidates, ranked by the reference or by the KRZ and JUDO lower bounds (empirical spectrum) | `results/point_addition.csv` | `compute_point_addition.py`, `make_figures.plot_point_addition` |
 | `tables/correlations.tex` | Spearman correlations of the bounds (theoretical spectrum) with the reference and with its two terms | `results/scores.csv` | `compute_scores.py`, `make_tables.correlation_table` |
 | `tables/computation_times.tex` | computation times of the reference and the bounds | `results/timings.csv` | `compute_scores.py`, `make_tables.timing_table` |
+
+The error bars of `figures/bound_widths.pdf` are 95% percentile cluster-bootstrap confidence intervals
+of the median width, with 10,000 replicates (seed 42). Each replicate draws the 10 seeds with
+replacement, keeps all 200 candidates of each drawn seed, and recomputes the median pooled over those
+candidate blocks (not the median of the per-seed medians). All methods and spectra of a data set share
+the same seed draws. The endpoints are the 2.5th and 97.5th percentiles of the replicated medians; as a
+percentile interval need not contain the observed median, the error bars are drawn from endpoint to
+endpoint. With only ten seeds the intervals are approximate, and no model or spectral envelope is refitted.
 
 ## Setup
 

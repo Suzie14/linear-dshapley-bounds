@@ -1,7 +1,7 @@
 """Point addition: test score of a model refitted on a base set plus the best, worst or random candidates.
 
 Candidates are ranked by the reference nu and by the KRZ and JUDO lower bounds of the empirical spectrum.
-Reads results/scores.csv and writes results/point_addition.csv (about 20 seconds).
+Reads results/scores.csv and writes results/point_addition.csv for D1–D6.
 """
 import time
 
@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from dshap.addition import addition_curves
-from dshap.config import ADDITION_SEED, CASES, RESULTS_DIR, SEEDS
+from dshap.config import ADDITION_SEED, ENGLISH_CASES, RESULTS_DIR, SEEDS
 from dshap.data import load_addition_data
 
 RANKINGS = ('reference', 'krz_lower', 'judo_lower')  # columns of scores.csv
@@ -19,7 +19,7 @@ def main():
     scores = pd.read_csv(RESULTS_DIR / 'scores.csv', float_precision='round_trip')
     scores = scores[scores.spectrum == 'empirical']
     frames = []
-    for case in CASES:
+    for case in ENGLISH_CASES:
         for seed in SEEDS:
             start = time.perf_counter()
             data = load_addition_data(case, seed)

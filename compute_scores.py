@@ -2,7 +2,7 @@
 computation times.
 
 BLAS is restricted to one thread and data loading is not timed. The times are load-sensitive, so run on
-an otherwise idle machine. Writes results/scores.csv and results/timings.csv (about 5 minutes).
+an otherwise idle machine. Writes results/scores.csv and results/timings.csv for D1–D6.
 """
 import os
 
@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from dshap.bounds import bounds
-from dshap.config import CASES, DIMENSION, EXTREMA_SEED, M, METHODS, REFERENCE_SEED, RESULTS_DIR, SEEDS
+from dshap.config import DIMENSION, ENGLISH_CASES, EXTREMA_SEED, M, METHODS, REFERENCE_SEED, RESULTS_DIR, SEEDS
 from dshap.data import load_valuation_data
 from dshap.reference import kwon_reference
 from dshap.spectrum import empirical_envelope, smallest_q, theoretical_envelope
@@ -67,7 +67,7 @@ def main():
     print(f'{platform.platform()}, {platform.processor()}, Python {platform.python_version()}, '
           f'numpy {np.__version__} ({blas})')
     frames, timings = [], []
-    for case in CASES:
+    for case in ENGLISH_CASES:
         q = smallest_q(DIMENSION[case], M)
         for seed in SEEDS:
             frame, seconds = scores(case, seed, np.arange(q - 1, M))

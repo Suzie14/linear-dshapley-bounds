@@ -1,4 +1,4 @@
-"""The four data sets: whitened valuation data, and the data of the point-addition experiment.
+"""Whitened valuation data and data for the point-addition experiment.
 
 The valued model is linear without a constant column. For the classification data sets it is the IRLS
 linearization of a logistic model, whose constant column is removed by centering with the IRLS weights.
@@ -16,7 +16,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .config import DATA_DIR, DIMENSION, N_CANDIDATES, REGRESSION
+from .config import DATA_DIR, DIMENSION, IMAGE_CASES, N_CANDIDATES, REGRESSION
 
 GAUSSIAN_SNR = 10
 N_TEST = 1000  # held-out rows of Abalone and Skin; the synthetic data sets use 4000 fresh points
@@ -85,6 +85,10 @@ def load_valuation_data(name, seed):
         pool, _ = whiten(P, y)
         ids = _candidate_ids(len(X), seed)
         return ValuationData(X[ids], e[ids], pool)
+    if name in IMAGE_CASES:
+        Z, e = _image_valuation(name)
+        ids = _candidate_ids(len(Z), seed)
+        return ValuationData(Z[ids], e[ids], pool=Z)
     _, _, Z, e = _abalone() if name == 'abalone' else _skin()
     ids = _candidate_ids(len(Z), seed)
     return ValuationData(Z[ids], e[ids], pool=Z)
@@ -103,6 +107,11 @@ def load_addition_data(name, seed):
         _, (P, y), (P_star, y_star), (P_test, y_test) = _moons(seed)
         ids = _candidate_ids(len(P_star), seed)
         return AdditionData(task, P_star[ids], y_star[ids], P_test, y_test, base_X=P, base_y=y)
+    if name in IMAGE_CASES:
+        (P, y), (P_test, y_test) = _image_designs(name)
+        ids = _candidate_ids(len(P), seed)
+        base = np.setdiff1d(np.arange(len(P)), ids)
+        return AdditionData(task, P[ids], y[ids], P_test, y_test, base_X=P[base], base_y=y[base])
     P, y, _, _ = _abalone() if name == 'abalone' else _skin()
     ids, test, base = _split(len(P), seed)
     return AdditionData(task, P[ids], y[ids], P[test], y[test], base_X=P[base], base_y=y[base])
@@ -159,6 +168,24 @@ def _skin():
     whiten = _irls_whitening(P, _logistic(P, y))
     Z, e = whiten(P, y)
     return P, y, Z, e
+
+
+@lru_cache
+def _image_designs(name):
+    """Standardize the ResNet18 principal components on the training split and append a constant."""
+    with np.load(DATA_DIR / f'{name}_resnet18_pca32.npz') as features:
+        X, X_test = features['X_train'].astype(float), features['X_test'].astype(float)
+        y, y_test = (features['y_train'] < 5).astype(int), (features['y_test'] < 5).astype(int)
+    mean, std = X.mean(axis=0), X.std(axis=0)
+    P, P_test = (np.column_stack(((rows - mean) / std, np.ones(len(rows)))) for rows in (X, X_test))
+    return (P, y), (P_test, y_test)
+
+
+@lru_cache
+def _image_valuation(name):
+    """The training split supplies the logistic fit, candidates and coalition pool."""
+    (P, y), _ = _image_designs(name)
+    return _irls_whitening(P, _logistic(P, y))(P, y)
 
 
 @lru_cache

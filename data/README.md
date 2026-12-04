@@ -29,3 +29,25 @@ a logistic regression with a constant column is fitted to all rows. The values a
 linearization, centered with the IRLS weights, which has no constant column.
 
 To check a download: `shasum -a 256 data/*.zip`.
+
+## Image features (D5 and D6)
+
+The two NPZ files contain the training and test features (`X_train` and `X_test`, float32 with
+32 columns) and the original labels (`y_train` and `y_test`). The extraction script resizes images
+to 224 × 224, repeats the MNIST channel three times, applies ImageNet normalization and collects the
+512 penultimate outputs of torchvision's ResNet18 with `IMAGENET1K_V1` weights.
+It fits PCA on the training features and projects both splits. The experiments standardize the
+32 PCA components using the training split and encode original classes 0–4 as the positive class.
+This is the polarity used to generate the supplied CSV files.
+
+| file | source | train + test rows | variance retained | sha256 |
+|---|---|---:|---:|---|
+| `cifar10_resnet18_pca32.npz` | [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) | 50,000 + 10,000 | 58.6% | `3dab8268f92a9ed015129285677d3837e23e57f5dfce19936cfca8a897d92627` |
+| `mnist_resnet18_pca32.npz` | MNIST as distributed by torchvision | 60,000 + 10,000 | 79.2% | `a25287955381e2dc23cf84965741d39d7d69794f19916aede72a34ca994ce552` |
+
+The supplied features were computed on an Apple M3 Pro using MPS. Device and library differences
+can change the extracted features slightly.
+
+- Krizhevsky, A. (2009). *Learning multiple layers of features from tiny images*. University of Toronto.
+- LeCun, Y., Bottou, L., Bengio, Y. and Haffner, P. (1998). *Gradient-based learning applied to document
+  recognition*. Proceedings of the IEEE, 86(11), 2278–2324.

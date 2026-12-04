@@ -2,8 +2,7 @@
 
 Code for the experiments of 
 *Distributional Shapley Values for Linear Predictive Models: Tighter Bounds for Efficient Attribution*.
-The French figures use D1–D4. The English figures also use D5 (CIFAR-10) and D6 (MNIST) and include
-a ridge regularization study on D1. Three bounds on the distributional Shapley value of a data point
+Three bounds on the distributional Shapley value of a data point
 are compared with a Monte Carlo reference $\phi^{\mathcal D}$.
 
 - KRZ, the bound published by Kwon, Rivas and Zou (2021). It is not valid in general: its lower end

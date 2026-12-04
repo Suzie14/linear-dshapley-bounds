@@ -1,6 +1,6 @@
 # Bounds on distributional Shapley values
 
-Code for the experiments of the French EGC article and its English version,
+Code for the experiments of 
 *Distributional Shapley Values for Linear Predictive Models: Tighter Bounds for Efficient Attribution*.
 The French figures use D1–D4. The English figures also use D5 (CIFAR-10) and D6 (MNIST) and include
 a ridge regularization study on D1. Three bounds on the distributional Shapley value of a data point
